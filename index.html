@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Laser Turret Countdown</title>
+    <meta
+      name="description"
+      content="A lightweight GitHub Pages countdown timer that can be configured from the page or by URL."
+    />
+    <style>
+      :root {
+        --bg: #07131a;
+        --panel: rgba(8, 31, 42, 0.78);
+        --panel-strong: rgba(11, 42, 56, 0.92);
+        --text: #eef7fb;
+        --muted: #9fc6d4;
+        --accent: #f1b24a;
+        --accent-2: #49d6cc;
+        --danger: #ff7b63;
+        --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        color: var(--text);
+        font-family: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at top right, rgba(73, 214, 204, 0.18), transparent 28%),
+          radial-gradient(circle at left 20%, rgba(241, 178, 74, 0.14), transparent 24%),
+          linear-gradient(135deg, #051017 0%, #081c25 45%, #0b2633 100%);
+        padding: 32px 18px 48px;
+      }
+
+      .shell {
+        width: min(1080px, 100%);
+        margin: 0 auto;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 28px;
+        background: linear-gradient(145deg, rgba(7, 26, 35, 0.9), rgba(9, 37, 49, 0.7));
+        box-shadow: var(--shadow);
+        padding: 32px;
+      }
+
+      .hero-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
+        gap: 24px;
+        align-items: center;
+      }
+
+      .hero-copy {
+        position: relative;
+        z-index: 1;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: auto -10% -35% auto;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(241, 178, 74, 0.25), transparent 65%);
+        pointer-events: none;
+      }
+
+      .eyebrow {
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent-2);
+        font-size: 12px;
+        margin: 0 0 10px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.2rem, 5vw, 4.6rem);
+        line-height: 0.95;
+        letter-spacing: -0.04em;
+        max-width: 12ch;
+      }
+
+      .subhead {
+        max-width: 58ch;
+        margin: 16px 0 0;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      .mantis-wrap {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+      }
+
+      .mantis-card {
+        width: min(100%, 340px);
+        border-radius: 24px;
+        padding: 14px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .mantis-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.28));
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.3fr 0.9fr;
+        gap: 24px;
+        margin-top: 24px;
+      }
+
+      .panel {
+        border-radius: 24px;
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: var(--shadow);
+        padding: 24px;
+        backdrop-filter: blur(10px);
+      }
+
+      .panel h2 {
+        margin: 0 0 16px;
+        font-size: 1rem;
+        letter-spacing: 0.02em;
+      }
+
+      .status-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 22px;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 8px 14px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent-2);
+        box-shadow: 0 0 18px rgba(73, 214, 204, 0.7);
+      }
+
+      .countdown {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .count-card {
+        border-radius: 18px;
+        padding: 18px 14px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .count-value {
+        display: block;
+        font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+        font-size: clamp(1.8rem, 5vw, 3.25rem);
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+
+      .count-label {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+
+      .target-meta {
+        margin-top: 20px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .target-name {
+        color: var(--text);
+        font-weight: 700;
+      }
+
+      .controls {
+        display: grid;
+        gap: 14px;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      input {
+        width: 100%;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(3, 13, 19, 0.55);
+        color: var(--text);
+        border-radius: 14px;
+        padding: 14px 15px;
+        font: inherit;
+      }
+
+      input:focus {
+        outline: 2px solid rgba(73, 214, 204, 0.45);
+        outline-offset: 2px;
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 6px;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 16px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 120ms ease, opacity 120ms ease, background 120ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      .primary {
+        background: linear-gradient(135deg, var(--accent), #ff9e46);
+        color: #1d1300;
+      }
+
+      .secondary {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+      }
+
+      .ghost {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .footer-note {
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+
+      .complete .status-dot {
+        background: var(--danger);
+        box-shadow: 0 0 18px rgba(255, 123, 99, 0.7);
+      }
+
+      .complete .status-pill strong {
+        color: #ffd5cc;
+      }
+
+      @media (max-width: 900px) {
+        .hero-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .mantis-wrap {
+          justify-content: flex-start;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .hero,
+        .panel {
+          padding: 20px;
+          border-radius: 22px;
+        }
+
+        .countdown {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div class="hero-layout">
+          <div class="hero-copy">
+            <p class="eyebrow">GitHub Pages Countdown</p>
+            <h1>Mantis Countdown</h1>
+            <p class="subhead">
+              A single-file countdown page for this repository. Set a target date, share it by URL, and the page
+              will keep it locally for the next visit.
+            </p>
+          </div>
+
+          <div class="mantis-wrap">
+            <div class="mantis-card">
+              <img
+                class="mantis-svg"
+                src="mantis.jpeg"
+                alt="A praying mantis."
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="panel" id="countdown-panel">
+          <div class="status-row">
+            <div class="status-pill" id="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <strong id="status-text">Countdown live</strong>
+            </div>
+            <div class="status-pill" id="timezone-pill"></div>
+          </div>
+
+          <div class="countdown" aria-label="Countdown">
+            <div class="count-card">
+              <span class="count-value" id="days">000</span>
+              <span class="count-label">Days</span>
+            </div>
+            <div class="count-card">
+              <span class="count-value" id="hours">00</span>
+              <span class="count-label">Hours</span>
+            </div>
+            <div class="count-card">
+              <span class="count-value" id="minutes">00</span>
+              <span class="count-label">Minutes</span>
+            </div>
+            <div class="count-card">
+              <span class="count-value" id="seconds">00</span>
+              <span class="count-label">Seconds</span>
+            </div>
+          </div>
+
+          <div class="target-meta">
+            <div>
+              Target:
+              <span class="target-name" id="target-title">Launch Window</span>
+            </div>
+            <div id="target-time"></div>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <h2>Configure</h2>
+          <form class="controls" id="config-form">
+            <label>
+              Event title
+              <input id="title-input" name="title" type="text" maxlength="80" placeholder="Launch Window" />
+            </label>
+
+            <label>
+              Target date and time
+              <input id="datetime-input" name="target" type="datetime-local" />
+            </label>
+
+            <div class="button-row">
+              <button class="primary" type="submit">Save countdown</button>
+              <button class="secondary" type="button" id="copy-link">Copy share link</button>
+              <button class="ghost" type="button" id="reset-button">Reset</button>
+            </div>
+          </form>
+
+          <p class="footer-note">
+            GitHub Pages tip: in repository settings, set <strong>Pages</strong> to deploy from the current branch
+            and the <strong>/docs</strong> folder.
+          </p>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      const STORAGE_KEY = "laser-turret-countdown-config-v2";
+      const LEGACY_STORAGE_KEYS = ["laser-turret-countdown-config"];
+      const DEFAULT_TITLE = "Launch Window";
+      const DEFAULT_WINDOW_DAYS = 20;
+
+      const daysEl = document.getElementById("days");
+      const hoursEl = document.getElementById("hours");
+      const minutesEl = document.getElementById("minutes");
+      const secondsEl = document.getElementById("seconds");
+      const statusTextEl = document.getElementById("status-text");
+      const timezonePillEl = document.getElementById("timezone-pill");
+      const targetTitleEl = document.getElementById("target-title");
+      const targetTimeEl = document.getElementById("target-time");
+      const panelEl = document.getElementById("countdown-panel");
+      const titleInputEl = document.getElementById("title-input");
+      const datetimeInputEl = document.getElementById("datetime-input");
+
+      function defaultTargetDate() {
+        const target = new Date(Date.now() + (DEFAULT_WINDOW_DAYS * 24 * 60 * 60 + 1) * 1000);
+        target.setMilliseconds(0);
+        return target;
+      }
+
+      function pad(value, width) {
+        return String(value).padStart(width, "0");
+      }
+
+      function toInputValue(date) {
+        const year = date.getFullYear();
+        const month = pad(date.getMonth() + 1, 2);
+        const day = pad(date.getDate(), 2);
+        const hours = pad(date.getHours(), 2);
+        const minutes = pad(date.getMinutes(), 2);
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
+      }
+
+      function parseConfig() {
+        const params = new URLSearchParams(window.location.search);
+        const queryTarget = params.get("target");
+        const queryTitle = params.get("title");
+
+        if (queryTarget) {
+          const parsed = new Date(queryTarget);
+          if (!Number.isNaN(parsed.getTime())) {
+            return { title: queryTitle || DEFAULT_TITLE, target: parsed.toISOString() };
+          }
+        }
+
+        for (const legacyKey of LEGACY_STORAGE_KEYS) {
+          localStorage.removeItem(legacyKey);
+        }
+
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            const target = new Date(parsed.target);
+            if (!Number.isNaN(target.getTime())) {
+              return { title: parsed.title || DEFAULT_TITLE, target: target.toISOString() };
+            }
+          } catch (error) {
+            console.warn("Could not parse saved countdown config", error);
+          }
+        }
+
+        return { title: DEFAULT_TITLE, target: defaultTargetDate().toISOString() };
+      }
+
+      let countdownConfig = parseConfig();
+
+      function persistConfig() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(countdownConfig));
+      }
+
+      function syncInputs() {
+        titleInputEl.value = countdownConfig.title;
+        datetimeInputEl.value = toInputValue(new Date(countdownConfig.target));
+      }
+
+      function shareUrl() {
+        const url = new URL(window.location.href);
+        url.searchParams.set("title", countdownConfig.title);
+        url.searchParams.set("target", new Date(countdownConfig.target).toISOString());
+        return url.toString();
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const target = new Date(countdownConfig.target);
+        const diffMs = target.getTime() - now.getTime();
+        const done = diffMs <= 0;
+        const remaining = Math.max(diffMs, 0);
+
+        const totalSeconds = Math.floor(remaining / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        daysEl.textContent = pad(days, 3);
+        hoursEl.textContent = pad(hours, 2);
+        minutesEl.textContent = pad(minutes, 2);
+        secondsEl.textContent = pad(seconds, 2);
+
+        targetTitleEl.textContent = countdownConfig.title;
+        targetTimeEl.textContent = `${target.toLocaleString()} (${Intl.DateTimeFormat().resolvedOptions().timeZone})`;
+        timezonePillEl.textContent = `Local time: ${now.toLocaleTimeString()}`;
+
+        panelEl.classList.toggle("complete", done);
+        statusTextEl.textContent = done ? "Countdown complete" : "Countdown live";
+      }
+
+      document.getElementById("config-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        const nextTitle = titleInputEl.value.trim() || DEFAULT_TITLE;
+        const nextTarget = new Date(datetimeInputEl.value);
+        if (Number.isNaN(nextTarget.getTime())) {
+          window.alert("Please choose a valid target date and time.");
+          return;
+        }
+
+        countdownConfig = {
+          title: nextTitle,
+          target: nextTarget.toISOString(),
+        };
+        persistConfig();
+        updateClock();
+        history.replaceState({}, "", shareUrl());
+      });
+
+      document.getElementById("copy-link").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(shareUrl());
+          statusTextEl.textContent = "Share link copied";
+          setTimeout(updateClock, 1200);
+        } catch (error) {
+          window.prompt("Copy this URL", shareUrl());
+        }
+      });
+
+      document.getElementById("reset-button").addEventListener("click", () => {
+        for (const legacyKey of LEGACY_STORAGE_KEYS) {
+          localStorage.removeItem(legacyKey);
+        }
+        countdownConfig = {
+          title: DEFAULT_TITLE,
+          target: defaultTargetDate().toISOString(),
+        };
+        persistConfig();
+        syncInputs();
+        updateClock();
+        history.replaceState({}, "", window.location.pathname);
+      });
+
+      syncInputs();
+      updateClock();
+      persistConfig();
+      setInterval(updateClock, 1000);
+    </script>
+  </body>
+</html>
